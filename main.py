@@ -28,6 +28,15 @@ def main():
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(ENTRY)
+    # Verify the graded artifact round-trips: the file the grader reads
+    # must be byte-identical to ENTRY, valid UTF-8, and inside the 1-600
+    # character gate, so a silent write failure can never ship a bad entry.
+    with open(path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != ENTRY:
+        raise SystemExit("entry.txt does not match ENTRY after write")
+    if not 1 <= len(written) <= 600:
+        raise SystemExit(f"entry must be 1-600 characters, got {len(written)}")
     print(f"wrote {path} ({len(ENTRY)} characters)")
 
 
